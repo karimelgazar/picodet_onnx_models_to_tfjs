@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PicoDet TFJS Demo</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-wasm@4.20.0/dist/tf-backend-wasm.min.js"></script>
+</head>
+<body>
+  <div class="app">
+    <h1>PicoDet TFJS Demo</h1>
+
+    <div class="controls">
+      <input id="fileInput" type="file" accept="image/*" />
+      <button id="runBtn" disabled>Run Detection</button>
+      <button id="warmupBtn" disabled>Warm-up</button>
+      <label>
+        Backend
+        <select id="backendSelect">
+          <option value="wasm" selected>WASM</option>
+          <option value="webgl">WebGL</option>
+        </select>
+      </label>
+      <label>
+        Threshold
+        <span id="thVal">0.30</span>
+        <input id="thSlider" type="range" min="0" max="1" step="0.01" value="0.3" />
+      </label>
+    </div>
+
+    <div id="status">Loading model...</div>
+
+    <div class="canvas-wrap">
+      <div id="timing" class="timing">Inference: -</div>
+      <div id="warmup" class="timing">Warm-up: -</div>
+      <canvas id="canvas"></canvas>
+    </div>
+  </div>
+
+  <img id="img" alt="" hidden />
+  <script src="./app.js"></script>
+</body>
+</html>
