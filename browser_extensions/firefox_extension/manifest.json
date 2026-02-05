@@ -1,0 +1,21 @@
+{
+  "manifest_version": 2,
+  "name": "PicoDet TFJS",
+  "version": "0.1.0",
+  "description": "Run PicoDet object detection locally in the browser using TFJS.",
+  "browser_action": {
+    "default_title": "PicoDet TFJS"
+  },
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "permissions": ["tabs"],
+  "content_security_policy": "script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; object-src 'self'",
+  "web_accessible_resources": [
+    "page.html",
+    "page.js",
+    "page.css",
+    "model/*",
+    "lib/*"
+  ]
+}
