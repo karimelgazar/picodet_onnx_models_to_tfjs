@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,6 +9,7 @@
   <script src="./lib/tf.min.js"></script>
   <script src="./lib/tf-backend-wasm.min.js"></script>
 </head>
+
 <body>
   <div class="app">
     <h1>PicoDet TFJS Demo</h1>
@@ -19,8 +21,8 @@
       <label>
         Backend
         <select id="backendSelect">
-          <option value="wasm" selected>WASM</option>
-          <option value="webgl">WebGL</option>
+          <option value="webgl" selected>WebGL</option>
+          <option value="wasm">WASM</option>
         </select>
       </label>
       <label>
@@ -42,4 +44,5 @@
   <img id="img" alt="" hidden />
   <script src="./page.js"></script>
 </body>
+
 </html>
