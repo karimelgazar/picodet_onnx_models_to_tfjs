@@ -31,7 +31,7 @@ cp -rf model/ browser_extensions/firefox_extension/
 uv run python -m http.server 8000
 ```
 
-Open http://0.0.0.0:8000/web/webapp/ and upload an image.
+Open http://0.0.0.0:8000/webapp/ and upload an image.
 
 The UI displays the inference time above the image.
 
