@@ -9,7 +9,8 @@ const PRE_NMS_TOPK = 1000;
 const MEAN = [0.485, 0.456, 0.406];
 const STD = [0.229, 0.224, 0.225];
 
-const LABELS = [
+const CUSTOM_LABELS = ['Woman', 'Man', 'Girl'];
+const COCO_LABELS = [
   'person', 'bicycle', 'car', 'motorcycle', 'airplane', 'bus', 'train', 'truck', 'boat', 'traffic light',
   'fire hydrant', 'stop sign', 'parking meter', 'bench', 'bird', 'cat', 'dog', 'horse', 'sheep', 'cow',
   'elephant', 'bear', 'zebra', 'giraffe', 'backpack', 'umbrella', 'handbag', 'tie', 'suitcase', 'frisbee',
@@ -36,6 +37,25 @@ let model = null;
 let meanTensor = null;
 let stdTensor = null;
 let imageLoaded = false;
+let activeLabels = CUSTOM_LABELS;
+
+function inferClassCountFromSignature(graphModel) {
+  const dim = graphModel?.modelSignature?.outputs?.output_1?.tensorShape?.dim?.[1]?.size;
+  const count = Number(dim);
+  return Number.isFinite(count) && count > 0 ? count : null;
+}
+
+function labelsForClassCount(classCount) {
+  if (classCount === CUSTOM_LABELS.length) {
+    return { labels: CUSTOM_LABELS, source: 'custom' };
+  }
+  if (classCount === COCO_LABELS.length) {
+    return { labels: COCO_LABELS, source: 'coco' };
+  }
+
+  const fallback = Array.from({ length: classCount }, (_, i) => `class_${i}`);
+  return { labels: fallback, source: 'generated' };
+}
 
 function setStatus(msg) {
   statusEl.textContent = msg;
@@ -107,7 +127,8 @@ function drawDetections(detections, width, height) {
     const h = y2 - y1;
     ctx.strokeRect(x1, y1, w, h);
 
-    const label = `${LABELS[det.classId]} ${(det.score * 100).toFixed(1)}%`;
+    const name = activeLabels[det.classId] ?? `class_${det.classId}`;
+    const label = `${name} ${(det.score * 100).toFixed(1)}%`;
     const textY = y1 - 6 < 12 ? y1 + 14 : y1 - 6;
     ctx.fillText(label, x1 + 2, textY);
   }
@@ -163,6 +184,13 @@ async function runDetection() {
 
   const boxes = boxesArr[0];
   const scores = scoresArr[0];
+  const classCount = scores.length;
+
+  if (activeLabels.length !== classCount) {
+    const resolved = labelsForClassCount(classCount);
+    activeLabels = resolved.labels;
+    console.info(`Detected ${classCount} classes. Using ${resolved.source} labels.`);
+  }
 
   const threshold = parseFloat(thSlider.value);
   const detections = [];
@@ -238,6 +266,14 @@ async function loadModel() {
   model = await tf.loadGraphModel(MODEL_URL);
   meanTensor = tf.tensor1d(MEAN);
   stdTensor = tf.tensor1d(STD);
+
+  const signatureClassCount = inferClassCountFromSignature(model);
+  if (signatureClassCount !== null) {
+    const resolved = labelsForClassCount(signatureClassCount);
+    activeLabels = resolved.labels;
+    console.info(`Model signature reports ${signatureClassCount} classes. Using ${resolved.source} labels.`);
+  }
+
   setStatus(`Model loaded. Backend: ${tf.getBackend()}`);
   runBtn.disabled = !imageLoaded;
   warmupBtn.disabled = false;
