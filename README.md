@@ -11,11 +11,18 @@ This repo contains a reproducible conversion pipeline and a small webapp demo an
 
 ## Convert the model
 
-Install uv from [here](https://docs.astral.sh/uv/getting-started/installation/) then run this command
+1. Install uv from [here](https://docs.astral.sh/uv/getting-started/installation/)
+2. Convert ONNX to TFJS
 ```bash
 uv run convert_picodet_to_tfjs.py \
   --onnx picodet_onnx_models/picodet_s_416_lcnet_postprocessed.onnx \
   --out ./model
+```
+3. Copy and Replace `model/` folder in `webapp/`, `browser_extensions/extension/` or `browser_extensions/firefox_extension/` to use the new converted model
+```bash
+cp -rf model/ webapp/
+cp -rf model/ browser_extensions/extension/
+cp -rf model/ browser_extensions/firefox_extension/
 ```
 
 ## Run the demo
